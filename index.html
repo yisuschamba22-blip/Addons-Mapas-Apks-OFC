@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidad AM&T | Addons, Mapas y Texturas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --bg-panel: #1a1a1a;
+            --mc-green: #388e3c;
+            --accent: #5e35b1;
+            --gold: #ffca28;
+            --text-main: #e0e0e0;
+            --danger: #d32f2f;
+            --font-pixel: 'Press Start 2P', cursive;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-dark); color: var(--text-main); font-family: 'Roboto', sans-serif; padding-bottom: 80px; }
+        .pixel-font { font-family: var(--font-pixel); letter-spacing: -1px; }
+        .hidden { display: none !important; }
+        
+        /* BOTONES */
+        .btn {
+            background: var(--mc-green); color: white; border: 2px solid #1b5e20;
+            padding: 8px 12px; cursor: pointer; font-family: var(--font-pixel);
+            font-size: 10px; box-shadow: 0 4px 0 #1b5e20; transition: 0.1s;
+        }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1b5e20; }
+        .btn-red { background: var(--danger); border-color: #b71c1c; box-shadow: 0 4px 0 #b71c1c; }
+        .btn-edit { background: #1976d2; border-color: #0d47a1; box-shadow: 0 4px 0 #0d47a1; }
+
+        header {
+            background: #141414; border-bottom: 4px solid var(--mc-green);
+            padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .coin-display { background: #000; padding: 5px 10px; border: 1px solid #333; color: var(--gold); font-weight: bold; }
+        
+        .hero { padding: 30px 20px; text-align: center; background: linear-gradient(rgba(0,0,0,0.8), var(--bg-dark)); border-bottom: 2px solid #222; }
+        .nav-bar { display: flex; justify-content: center; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
+        .nav-item { background: #222; border: 1px solid #444; padding: 8px 12px; cursor: pointer; font-family: var(--font-pixel); font-size: 8px; color: #aaa; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: var(--mc-green); color: white; border-color: var(--gold); }
+
+        .container { max-width: 1100px; margin: auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: var(--bg-panel); border: 1px solid #333; border-radius: 4px; overflow: hidden; position: relative; transition: 0.2s; }
+        .card:hover { border-color: var(--gold); }
+        .card-img { width: 100%; height: 160px; object-fit: cover; border-bottom: 1px solid #333; }
+        .card-content { padding: 15px; }
+
+        .chat-btn { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); display: flex; justify-content: center; align-items: center; cursor: pointer; border: 2px solid white; font-size: 24px; z-index: 999; }
+        .chat-window { position: fixed; bottom: 90px; right: 20px; width: 320px; height: 400px; background: #151515; border: 2px solid var(--accent); display: flex; flex-direction: column; z-index: 998; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .chat-msgs { flex: 1; overflow-y: auto; padding: 10px; font-size: 12px; color: #ccc; }
+        
+        .input-field { width: 100%; background: #111; border: 1px solid #444; color: white; padding: 10px; margin-top: 5px; outline: none; }
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .tag { padding: 2px 5px; border-radius: 3px; font-size: 8px; font-weight: bold; }
+        .tag-owner { background: #b71c1c; color: white; }
+        .tag-admin { background: var(--gold); color: black; }
+    </style>
+</head>
+<body>
+
+    <div id="authScreen" class="overlay">
+        <div style="background:#1a1a1a; padding:30px; width:90%; max-width:400px; text-align:center; border: 3px solid var(--mc-green); border-radius: 8px;">
+            <h2 class="pixel-font" style="color:var(--gold); margin-bottom:20px; font-size: 14px;">IDENTIFÍCATE</h2>
+            <div id="loginForm">
+                <input type="text" id="logUser" class="input-field" placeholder="Gamertag">
+                <input type="password" id="logPass" class="input-field" placeholder="Contraseña">
+                <button onclick="sys.login()" class="btn" style="width:100%; margin-top:20px;">INICIAR SESIÓN</button>
+                <p style="font-size:11px; margin-top:15px; color: #777; cursor:pointer;" onclick="sys.toggleAuth('reg')">¿Nuevo jugador? <span style="color:white">Regístrate</span></p>
+            </div>
+            <div id="regForm" class="hidden">
+                <input type="text" id="regUser" class="input-field" placeholder="Nuevo Gamertag">
+                <input type="password" id="regPass" class="input-field" placeholder="Contraseña">
+                <button onclick="sys.register()" class="btn" style="width:100%; margin-top:20px;">CREAR CUENTA</button>
+                <p style="font-size:11px; margin-top:15px; color: #777; cursor:pointer;" onclick="sys.toggleAuth('log')">Ya tengo cuenta</p>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="pixel-font" style="font-size:12px; line-height: 1.4;">ADDONS, MAPAS<br><span style="color:var(--gold)">Y TEXTURAS</span></div>
+        <div id="userData" class="hidden" style="display:flex; align-items:center; gap:10px;">
+            <span id="roleTag" class="tag">USER</span>
+            <span id="userName" style="font-weight:bold; font-size:14px; color:white;">Steve</span>
+            <div class="coin-display">⛃ <span id="userCoins">0</span></div>
+            <button onclick="sys.logout()" class="btn btn-red" style="padding:5px; font-family: sans-serif;">X</button>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h3 class="pixel-font" style="font-size:10px; color:white; margin-bottom:10px;">EXPLORAR CATEGORÍAS</h3>
+        <div class="nav-bar">
+            <div class="nav-item active" onclick="sys.filter('all', this)">TODO</div>
+            <div class="nav-item" onclick="sys.filter('addon', this)">ADDONS</div>
+            <div class="nav-item" onclick="sys.filter('map', this)">MAPAS</div>
+            <div class="nav-item" onclick="sys.filter('texture', this)">TEXTURAS</div>
+            <div class="nav-item" style="color:var(--gold)" onclick="sys.showTop()">🏆 TOP CREADORES</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="uploadSection" class="hidden" style="background:#1a1a1a; padding:20px; border:1px dashed #444; margin-bottom:30px; border-radius: 5px;">
+            <h3 class="pixel-font" style="font-size:10px; color:var(--mc-green); margin-bottom:15px;">PUBLICAR CONTENIDO</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <input id="upTitle" class="input-field" placeholder="Nombre del aporte">
+                <select id="upType" class="input-field">
+                    <option value="addon">Addon (.mcaddon)</option>
+                    <option value="map">Mapa (.mcworld)</option>
+                    <option value="texture">Textura (.mcpack)</option>
+                </select>
+                <div style="grid-column: span 2;">
+                    <label style="font-size:10px; color:#888;">Imagen de Portada (Galería):</label>
+                    <input type="file" id="upFile" class="input-field" accept="image/*">
+                </div>
+                <input id="upPrice" type="number" class="input-field" placeholder="Precio (0 = Gratis)">
+                <input id="upLink" class="input-field" placeholder="Link (Mediafire/Drive)">
+                <textarea id="upDesc" class="input-field" placeholder="Escribe aquí la descripción..." style="grid-column: span 2; height:60px;"></textarea>
+            </div>
+            <button onclick="sys.upload()" class="btn" style="width:100%; margin-top:15px; background:var(--accent); border-color:#311b92;">ENVIAR A LA COMUNIDAD</button>
+        </div>
+
+        <div id="topSection" class="hidden" style="background: #111; padding: 20px; border: 1px solid var(--gold); border-radius: 5px;">
+            <h3 class="pixel-font" style="font-size:12px; color:var(--gold); text-align: center; margin-bottom: 20px;">RANKING DE CREADORES</h3>
+            <div id="topList" style="line-height: 2.5;"></div>
+        </div>
+
+        <div id="gridWrapper">
+            <h3 id="sectionTitle" class="pixel-font" style="font-size:10px; margin-bottom:15px; border-left: 4px solid var(--gold); padding-left: 10px;">RECIENTES</h3>
+            <div id="grid" class="grid"></div>
+        </div>
+    </div>
+
+    <div id="editModal" class="overlay hidden">
+        <div style="background:#222; padding:20px; width:90%; max-width:400px; border:2px solid var(--gold);">
+            <h3 class="pixel-font" style="font-size:10px; margin-bottom:15px;">MODERAR POST</h3>
+            <input id="edId" type="hidden">
+            <input id="edTitle" class="input-field" placeholder="Nombre">
+            <input id="edPrice" type="number" class="input-field" placeholder="Precio">
+            <textarea id="edDesc" class="input-field" style="height:80px;"></textarea>
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button onclick="sys.saveEdit()" class="btn" style="flex:1;">GUARDAR</button>
+                <button onclick="document.getElementById('editModal').classList.add('hidden')" class="btn btn-red" style="flex:1;">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-btn" onclick="sys.toggleChat()">💬</div>
+    <div id="chatWindow" class="chat-window hidden">
+        <div style="background:#000; padding:10px; font-size:9px; border-bottom: 1px solid #333;" class="pixel-font">GLOBAL CHAT</div>
+        <div id="messages" class="chat-msgs"></div>
+        <div style="padding:10px; background:#222;">
+            <input type="text" id="chatInput" class="input-field" placeholder="Escribe un mensaje..." onkeypress="sys.handleChat(event)">
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            START_COINS: 20000,
+            DAILY_COINS: 5000,
+            MASTER_KEY: "owner_secret_2024",
+            SPAM: { m1: 15, t1: 30000, mute1: 300000, m2: 20, t2: 40000, mute2: 900000 }
+        };
+
+        class App {
+            constructor() {
+                this.db = JSON.parse(localStorage.getItem('mc_hub_v4')) || { users: [], items: [] };
+                this.user = JSON.parse(sessionStorage.getItem('mc_session')) || null;
+                this.chatLog = [];
+                this.currentFilter = 'all';
+                this.init();
+            }
+
+            save() { localStorage.setItem('mc_hub_v4', JSON.stringify(this.db)); }
+
+            init() {
+                if(this.user) {
+                    const current = this.db.users.find(u => u.name === this.user.name);
+                    if(current.banned) return this.logout();
+                    
+                    const today = new Date().toLocaleDateString();
+                    if(current.lastReward !== today) {
+                        current.coins += CONFIG.DAILY_COINS;
+                        current.lastReward = today;
+                        alert(`¡BONO DIARIO! Has recibido ${CONFIG.DAILY_COINS} GC`);
+                    }
+                    this.user = current;
+                    this.setupUI();
+                }
+                this.render();
+            }
+
+            toggleAuth(v) {
+                document.getElementById('loginForm').classList.toggle('hidden', v === 'reg');
+                document.getElementById('regForm').classList.toggle('hidden', v === 'log');
+            }
+
+            register() {
+                const u = document.getElementById('regUser').value.trim();
+                const p = document.getElementById('regPass').value;
+                if(!u || this.db.users.find(x => x.name === u)) return alert("Usuario no disponible");
+                
+                const newUser = { 
+                    name: u, pass: p, role: 'user', 
+                    coins: CONFIG.START_COINS, uploads: 0, 
+                    lastReward: new Date().toLocaleDateString(),
+                    muteUntil: 0
+                };
+                this.db.users.push(newUser);
+                this.save();
+                alert("¡Bienvenido! +20,000 GC acreditados.");
+                this.toggleAuth('log');
+            }
+
+            login() {
+                const u = document.getElementById('logUser').value;
+                const p = document.getElementById('logPass').value;
+                const found = this.db.users.find(x => x.name === u && x.pass === p);
+                if(found) {
+                    sessionStorage.setItem('mc_session', JSON.stringify(found));
+                    location.reload();
+                } else alert("Credenciales incorrectas");
+            }
+
+            logout() { sessionStorage.removeItem('mc_session'); location.reload(); }
+
+            setupUI() {
+                document.getElementById('authScreen').classList.add('hidden');
+                document.getElementById('userData').classList.remove('hidden');
+                document.getElementById('uploadSection').classList.remove('hidden');
+                document.getElementById('userName').innerText = this.user.name;
+                document.getElementById('userCoins').innerText = this.user.coins;
+                const tag = document.getElementById('roleTag');
+                tag.innerText = this.user.role.toUpperCase();
+                tag.className = `tag tag-${this.user.role}`;
+            }
+
+            filter(type, el) {
+                this.currentFilter = type;
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                el.classList.add('active');
+                document.getElementById('topSection').classList.add('hidden');
+                document.getElementById('gridWrapper').classList.remove('hidden');
+                document.getElementById('sectionTitle').innerText = type.toUpperCase();
+                this.render();
+            }
+
+            showTop() {
+                document.getElementById('gridWrapper').classList.add('hidden');
+                const section = document.getElementById('topSection');
+                section.classList.remove('hidden');
+                const list = document.getElementById('topList');
+                
+                const tops = [...this.db.users].sort((a,b) => b.uploads - a.uploads).filter(u => u.uploads > 0);
+                list.innerHTML = tops.length ? '' : '<p style="text-align:center; color:#555">Nadie ha subido nada aún...</p>';
+                
+                tops.forEach((u, i) => {
+                    list.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #222; padding: 5px 0;">
+                            <span><strong style="color:var(--gold)">#${i+1}</strong> ${u.name} <span class="tag tag-${u.role}">${u.role}</span></span>
+                            <span>${u.uploads} PUBLICACIONES</span>
+                        </div>`;
+                });
+            }
+
+            upload() {
+                const file = document.getElementById('upFile').files[0];
+                if(!file) return alert("Sube una imagen");
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const item = {
+                        id: Date.now(),
+                        title: document.getElementById('upTitle').value || 'Sin nombre',
+                        type: document.getElementById('upType').value,
+                        price: parseInt(document.getElementById('upPrice').value) || 0,
+                        desc: document.getElementById('upDesc').value || 'Sin descripción',
+                        link: document.getElementById('upLink').value,
+                        img: reader.result,
+                        author: this.user.name
+                    };
+                    this.db.items.unshift(item);
+                    this.db.users.find(u => u.name === this.user.name).uploads++;
+                    this.save();
+                    location.reload();
+                };
+            }
+
+            buy(id) {
+                if(!this.user) return alert("Inicia sesión primero");
+                const item = this.db.items.find(i => i.id === id);
+                if(item.author === this.user.name) return window.open(item.link);
+
+                if(this.user.coins < item.price) return alert("No tienes suficientes Gamecoins");
+
+                if(confirm(`¿Comprar ${item.title} por ${item.price} GC?`)) {
+                    this.user.coins -= item.price;
+                    // Pago al autor
+                    const author = this.db.users.find(u => u.name === item.author);
+                    if(author) author.coins += item.price;
+                    
+                    this.save();
+                    this.setupUI();
+                    window.open(item.link);
+                }
+            }
+
+            render() {
+                const grid = document.getElementById('grid');
+                let filtered = this.db.items;
+                if(this.currentFilter !== 'all') filtered = this.db.items.filter(i => i.type === this.currentFilter);
+                
+                grid.innerHTML = filtered.length ? '' : '<p style="color:#444; padding:20px;">No hay nada en esta categoría...</p>';
+                
+                filtered.forEach(item => {
+                    const isAdmin = this.user && (this.user.role === 'admin' || this.user.role === 'owner');
+                    grid.innerHTML += `
+                        <div class="card">
+                            ${isAdmin ? `<div style="position:absolute; top:5px; right:5px; display:flex; gap:5px;">
+                                <button class="btn btn-edit" onclick="sys.openEdit(${item.id})">✏️</button>
+                                <button class="btn btn-red" onclick="sys.delete(${item.id})">🗑️</button>
+                            </div>` : ''}
+                            <img src="${item.img}" class="card-img">
+                            <div class="card-content">
+                                <h4 class="pixel-font" style="font-size:9px; color:var(--gold);">${item.title}</h4>
+                                <p style="font-size:10px; color:#888; margin-top:5px;">Subido por: ${item.author}</p>
+                                <p style="font-size:11px; margin:10px 0; height:35px; overflow:hidden;">${item.desc}</p>
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="color:var(--mc-green); font-weight:bold;">${item.price === 0 ? 'GRATIS' : item.price + ' GC'}</span>
+                                    <button class="btn" onclick="sys.buy(${item.id})">${item.price === 0 ? 'DESCARGAR' : 'COMPRAR'}</button>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            }
+
+            // MODERACIÓN
+            delete(id) { if(confirm("¿Borrar?")) { this.db.items = this.db.items.filter(i => i.id !== id); this.save(); this.render(); } }
+            openEdit(id) {
+                const item = this.db.items.find(i => i.id === id);
+                document.getElementById('edId').value = item.id;
+                document.getElementById('edTitle').value = item.title;
+                document.getElementById('edPrice').value = item.price;
+                document.getElementById('edDesc').value = item.desc;
+                document.getElementById('editModal').classList.remove('hidden');
+            }
+            saveEdit() {
+                const item = this.db.items.find(i => i.id == document.getElementById('edId').value);
+                item.title = document.getElementById('edTitle').value;
+                item.price = parseInt(document.getElementById('edPrice').value);
+                item.desc = document.getElementById('edDesc').value;
+                this.save(); document.getElementById('editModal').classList.add('hidden'); this.render();
+            }
+
+            // CHAT & ANTISPAM
+            toggleChat() { document.getElementById('chatWindow').classList.toggle('hidden'); }
+            handleChat(e) {
+                if(e.key === 'Enter') {
+                    const input = document.getElementById('chatInput');
+                    const text = input.value.trim();
+                    if(!text || !this.user) return;
+
+                    if(Date.now() < this.user.muteUntil) return alert("Silenciado temporalmente.");
+
+                    if(text.startsWith('!')) return this.runCmd(text, input);
+
+                    // Antispam
+                    this.chatLog.push(Date.now());
+                    const last30 = this.chatLog.filter(t => Date.now() - t < 30000).length;
+                    const last40 = this.chatLog.filter(t => Date.now() - t < 40000).length;
+
+                    if(last40 >= 20) { this.mute(this.user.name, 15); alert("Silenciado 15m + Advertencia"); }
+                    else if(last30 >= 15) { this.mute(this.user.name, 5); alert("Silenciado 5m"); }
+
+                    const box = document.getElementById('messages');
+                    const color = this.user.role === 'owner' ? 'red' : (this.user.role === 'admin' ? 'gold' : 'white');
+                    box.innerHTML += `<div><strong style="color:${color}">[${this.user.role.toUpperCase()}] ${this.user.name}:</strong> ${text}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                    input.value = '';
+                }
+            }
+
+            mute(n, m) {
+                const u = this.db.users.find(x => x.name === n);
+                if(u) { u.muteUntil = Date.now() + (m * 60000); this.save(); }
+            }
+
+            runCmd(t, i) {
+                const args = t.split(' ');
+                const cmd = args[0].toLowerCase();
+                if(cmd === '!op' && args[1] === CONFIG.MASTER_KEY) {
+                    this.user.role = 'owner'; this.user.coins += 999999; this.save(); location.reload();
+                }
+                if(this.user.role === 'admin' || this.user.role === 'owner') {
+                    if(cmd === '!admin') { 
+                        const u = this.db.users.find(x => x.name === args[1]);
+                        if(u) { u.role = 'admin'; this.save(); alert(args[1] + " ahora es Admin"); }
+                    }
+                    if(cmd === '!mute') this.mute(args[1], parseInt(args[2]) || 10);
+                }
+                i.value = '';
+            }
+        }
+
+        const sys = new App();
+    </script>
+</body>
+</html>
